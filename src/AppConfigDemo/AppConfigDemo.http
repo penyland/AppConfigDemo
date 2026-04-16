@@ -1,0 +1,6 @@
+@AppConfigDemo_HostAddress = https://localhost:7009
+
+GET {{AppConfigDemo_HostAddress}}/info/version
+Accept: application/json
+
+###
