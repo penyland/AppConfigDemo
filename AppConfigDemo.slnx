@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="src/AppConfigDemo.AppHost/AppConfigDemo.AppHost.csproj" Id="0851e43f-d469-4875-8c81-a3d1f7ae8062" />
+  <Project Path="src/AppConfigDemo.ServiceDefaults/AppConfigDemo.ServiceDefaults.csproj" />
   <Project Path="src/AppConfigDemo/AppConfigDemo.csproj" />
 </Solution>
