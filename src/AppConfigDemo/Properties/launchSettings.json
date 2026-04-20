@@ -16,7 +16,8 @@
       "launchBrowser": true,
       "applicationUrl": "https://appconfigdemo.dev.localhost:7009;http://appconfigdemo.dev.localhost:5132",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "AZURE_TENANT_ID": "cf4e6228-1dc7-45f6-aa1c-71e47553e4ac"
       }
     }
   }
