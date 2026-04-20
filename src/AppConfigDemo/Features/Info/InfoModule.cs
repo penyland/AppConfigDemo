@@ -20,15 +20,15 @@ public static class InfoEndpoints
         var group = builder.MapGroup("/info")
             .WithTags("Info");
 
-        group.MapGet("/version", GetVersion)
-            .WithName("GetVersion")
-            .WithDisplayName("Get service version");
-
         group.MapGet("/config", GetConfig)
             .Produces<string>(StatusCodes.Status200OK);
 
         group.MapGet("/modules", GetFeatureModuleInfos)
             .Produces<IEnumerable<FeatureModuleInfo>>(StatusCodes.Status200OK);
+
+        group.MapGet("/version", GetVersion)
+            .WithName("GetVersion")
+            .WithDisplayName("Get service version");
 
         return group;
     }

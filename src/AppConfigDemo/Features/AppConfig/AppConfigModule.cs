@@ -1,11 +1,15 @@
 ﻿using Azure.Identity;
 using Infinity.Toolkit.FeatureModules;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.FeatureManagement;
 
 namespace AppConfigDemo.Features.AppConfig;
 
 public class AppConfigModule : WebFeatureModule
 {
+    const string RootKey = "AppConfigDemo1";
+    const string Label = "Development";
+
     public override IModuleInfo ModuleInfo => new FeatureModuleInfo(nameof(AppConfigModule), "1.0.0");
 
     public override void RegisterModule(IHostApplicationBuilder builder)
@@ -20,14 +24,20 @@ public class AppConfigModule : WebFeatureModule
         builder.AddAzureAppConfiguration(connectionName: "appcsdemo", configureOptions: options =>
         {
             options
-                .Select("AppConfigDemo:*")
-                .Select("AppConfigDemo:*", labelFilter: "Development")
-                .TrimKeyPrefix("AppConfigDemo:");
+                .Select($"{RootKey}:*")
+                .Select($"{RootKey}:*", labelFilter: Label)
+                .TrimKeyPrefix($"{RootKey}:");
 
-            options
-                .ConfigureRefresh(refreshOptions =>
-                // Detect changes in all keys that start with "AppConfigDemo:" and have the label "Development", and refresh the configuration if any of those keys change.
-                    refreshOptions.RegisterAll());
+            // Always include global keys
+            options.Select("Global:*").TrimKeyPrefix("Global:");
+
+            // Detect changes in all selected keys and refresh the configuration if any of those keys change.
+            options.ConfigureRefresh(refreshOptions =>
+            {
+                //refreshOptions.Register("SentinelKey").SetRefreshInterval(TimeSpan.FromSeconds(30));
+
+                refreshOptions.RegisterAll();
+            });
 
             options.ConfigureKeyVault(kvOptions =>
             {
@@ -35,11 +45,6 @@ public class AppConfigModule : WebFeatureModule
             });
 
             options.UseFeatureFlags();
-        },
-        configureSettings:
-        settings =>
-        {
-            settings.Credential = new DefaultAzureCredential();
         });
 
         builder.Services.AddFeatureManagement();
@@ -51,7 +56,22 @@ public class AppConfigModule : WebFeatureModule
         // Use Azure App Configuration middleware for dynamic configuration refresh.
         app.UseAzureAppConfiguration();
 
-        app.MapGet("/featureflag1", async (IFeatureManager featureManager) =>
+        app.MapGet("kv", async ([FromServices] IConfiguration configuration) =>
+        {
+            var root = (IConfigurationRoot)configuration;
+            var azureAppConfigProvider = root.Providers.FirstOrDefault(p => p.GetType().Name == "AzureAppConfigurationProvider");
+
+            var keyValues = new Dictionary<string, string?>();
+            Helpers.CollectLeafKeys(azureAppConfigProvider!, prefix: null, keyValues);
+
+            return Results.Ok(new
+            {
+                Provider = azureAppConfigProvider?.GetType().Name,
+                KeyValues = keyValues
+            });
+        });
+
+        app.MapGet("/featureswitch1", async (IFeatureManager featureManager) =>
         {
             if (await featureManager.IsEnabledAsync("FeatureSwitch1"))
             {

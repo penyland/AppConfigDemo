@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>AppConfigDemo</RootNamespace>
+    <UserSecretsId>3c3d4065-6eb5-4b89-9b2a-513ef4a84033</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
